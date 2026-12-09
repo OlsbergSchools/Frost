@@ -241,7 +241,8 @@ function drawChart(rows) {
   ctx.fillStyle="#9cacc1";ctx.textAlign="center";ctx.textBaseline="top";
   rows.forEach((r,i)=>{if(i===0 || i===rows.length-1 || i%3===0)ctx.fillText(r.time,x(i),height-bottom+8);});
   ctx.textAlign="left";ctx.fillStyle="#63baff";ctx.fillRect(left,5,10,3);ctx.fillText("Luft",left+14,0);
-  ctx.fillStyle="#ff9a61";ctx.fillRect(left+65,5,10,3);ctx.fillText("Scheibe*",left+79,0);\n  ctx.fillStyle="#54d6a0";ctx.fillRect(left+157,5,10,3);ctx.fillText("Taupunkt",left+171,0);
+  ctx.fillStyle="#ff9a61";ctx.fillRect(left+65,5,10,3);ctx.fillText("Scheibe*",left+79,0);
+  ctx.fillStyle="#54d6a0";ctx.fillRect(left+157,5,10,3);ctx.fillText("Taupunkt",left+171,0);
 }
 function makeRow(hourly,index) {
   const temp=validNumber(hourly.temperature_2m,index);
