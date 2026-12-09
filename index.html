@@ -86,9 +86,9 @@ footer{text-align:center;padding:15px}
 
 <section class="card">
   <h2>📈 Temperaturverlauf</h2>
-  <p class="small">Prognostizierte Lufttemperatur und modellierte Scheibentemperatur. Die Scheibentemperatur ist eine Schätzung, keine Messung.</p>
-  <div class="chart-wrap"><canvas id="temperature-chart" role="img" aria-label="Diagramm mit Luft- und geschätzter Scheibentemperatur"></canvas></div>
-  <div class="small">Die horizontale Nulllinie markiert den Gefrierpunkt.</div>
+  <p class="small">Prognostizierte Lufttemperatur, Taupunkt und modellierte Scheibentemperatur. Die Scheibentemperatur ist eine Schätzung, keine Messung.</p>
+  <div class="chart-wrap"><canvas id="temperature-chart" role="img" aria-label="Diagramm mit Lufttemperatur, Taupunkt und geschätzter Scheibentemperatur"></canvas></div>
+  <div class="small">Die horizontale Nulllinie markiert den Gefrierpunkt. Liegt die geschätzte Scheibentemperatur unter dem Taupunkt, kann Feuchtigkeit an der Scheibe kondensieren bzw. sich ablagern. Das ist ein Hinweis, aber kein sicherer Nachweis für Reif.</div>
 </section>
 
 <section class="card">
@@ -217,7 +217,7 @@ function drawChart(rows) {
   const ctx = canvas.getContext("2d");
   ctx.scale(dpr,dpr);
   ctx.clearRect(0,0,width,height);
-  const vals = rows.flatMap(r => [r.temp,r.surface]).filter(Number.isFinite);
+  const vals = rows.flatMap(r => [r.temp,r.dew,r.surface]).filter(Number.isFinite);
   if (!vals.length) return;
   let min = Math.min(-1,...vals), max = Math.max(2,...vals);
   min = Math.floor(min-1); max = Math.ceil(max+1);
@@ -237,11 +237,11 @@ function drawChart(rows) {
     rows.forEach((r,i)=>{const v=r[key];if(!Number.isFinite(v)){started=false;return;}if(!started){ctx.moveTo(x(i),y(v));started=true;}else ctx.lineTo(x(i),y(v));});
     ctx.stroke();
   }
-  line("temp","#63baff"); line("surface","#ff9a61");
+  line("temp","#63baff"); line("surface","#ff9a61"); line("dew","#54d6a0");
   ctx.fillStyle="#9cacc1";ctx.textAlign="center";ctx.textBaseline="top";
   rows.forEach((r,i)=>{if(i===0 || i===rows.length-1 || i%3===0)ctx.fillText(r.time,x(i),height-bottom+8);});
   ctx.textAlign="left";ctx.fillStyle="#63baff";ctx.fillRect(left,5,10,3);ctx.fillText("Luft",left+14,0);
-  ctx.fillStyle="#ff9a61";ctx.fillRect(left+65,5,10,3);ctx.fillText("Scheibe*",left+79,0);
+  ctx.fillStyle="#ff9a61";ctx.fillRect(left+65,5,10,3);ctx.fillText("Scheibe*",left+79,0);\n  ctx.fillStyle="#54d6a0";ctx.fillRect(left+157,5,10,3);ctx.fillText("Taupunkt",left+171,0);
 }
 function makeRow(hourly,index) {
   const temp=validNumber(hourly.temperature_2m,index);
