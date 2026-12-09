@@ -1,0 +1,409 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101b2c">
+<title>Frostwächter – Sauerland</title>
+
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #101b2c;
+  --panel: #1b2b40;
+  --muted: #9cacc1;
+  --blue: #63baff;
+  --green: #54d6a0;
+  --yellow: #ffca67;
+  --red: #ff7777;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 18px;
+  background: var(--bg);
+  color: #f3f6fa;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+}
+main { max-width: 760px; margin: auto; }
+header { padding: 15px 3px 22px; }
+h1 { font-size: 27px; margin: 0 0 7px; }
+h2 { font-size: 18px; margin: 0 0 14px; }
+p { color: var(--muted); line-height: 1.5; }
+.card {
+  background: var(--panel);
+  border: 1px solid #30435b;
+  border-radius: 17px;
+  padding: 18px;
+  margin-bottom: 15px;
+}
+.label {
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.risk {
+  font-size: 29px;
+  font-weight: 750;
+  margin: 10px 0;
+}
+.low { color: var(--green); }
+.medium { color: var(--yellow); }
+.high { color: #ff9a61; }
+.veryhigh { color: var(--red); }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.metric {
+  background: #142238;
+  border-radius: 12px;
+  padding: 13px;
+}
+.value {
+  font-size: 24px;
+  font-weight: 700;
+  margin-top: 6px;
+}
+.small { font-size: 12px; color: var(--muted); }
+button {
+  background: #267cc0;
+  color: white;
+  border: 0;
+  border-radius: 11px;
+  padding: 13px 17px;
+  font-size: 15px;
+  font-weight: 600;
+  width: 100%;
+  margin-top: 10px;
+}
+button:disabled { opacity: .5; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+td, th {
+  padding: 10px 5px;
+  text-align: left;
+  border-bottom: 1px solid #34445a;
+}
+th { color: var(--muted); }
+iframe {
+  width: 100%;
+  height: 440px;
+  border: 0;
+  border-radius: 10px;
+  background: white;
+}
+a { color: var(--blue); }
+.status { font-size: 12px; color: var(--muted); }
+.bar {
+  height: 9px;
+  border-radius: 10px;
+  background: #34445a;
+  overflow: hidden;
+  margin: 12px 0;
+}
+.bar > div {
+  height: 100%;
+  background: var(--blue);
+  width: 0%;
+}
+footer { text-align: center; padding: 15px; }
+</style>
+</head>
+
+<body>
+<main>
+
+<header>
+  <div class="label">Wetteranalyse · Sauerland</div>
+  <h1>❄️ Frostwächter</h1>
+  <p>Erkennung von Frostgefahr für Autoscheiben</p>
+  <div class="status" id="updated">Warte auf Wetterdaten ...</div>
+</header>
+
+<section class="card">
+  <div class="label">Frostrisiko kommende Nacht</div>
+  <div class="risk" id="risk">Wird berechnet ...</div>
+  <p id="recommendation">Wetterdaten werden geladen.</p>
+  <div class="bar"><div id="riskbar"></div></div>
+  <div class="small" id="riskdetail">Noch keine Auswertung.</div>
+</section>
+
+<section class="card">
+  <h2>🌡️ Nachtvorhersage</h2>
+  <div class="grid">
+    <div class="metric">
+      <div class="label">Tiefsttemperatur</div>
+      <div class="value" id="temp">--</div>
+    </div>
+    <div class="metric">
+      <div class="label">Tiefster Taupunkt</div>
+      <div class="value" id="dew">--</div>
+    </div>
+    <div class="metric">
+      <div class="label">Luftfeuchtigkeit</div>
+      <div class="value" id="humidity">--</div>
+    </div>
+    <div class="metric">
+      <div class="label">Bewölkung</div>
+      <div class="value" id="cloud">--</div>
+    </div>
+    <div class="metric">
+      <div class="label">Wind</div>
+      <div class="value" id="wind">--</div>
+    </div>
+    <div class="metric">
+      <div class="label">Niederschlag</div>
+      <div class="value" id="rain">--</div>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>🌡️ Stundenanalyse</h2>
+  <p>Vorhersage für 00 bis 08 Uhr am nächsten Morgen.</p>
+  <div style="overflow-x:auto">
+    <table>
+      <thead>
+        <tr>
+          <th>Zeit</th>
+          <th>Luft</th>
+          <th>Taupunkt</th>
+          <th>Scheibe*</th>
+          <th>Risiko</th>
+        </tr>
+      </thead>
+      <tbody id="hours">
+        <tr><td colspan="5">Wird geladen ...</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small">
+    * Geschätzte Scheibentemperatur, keine Messung.
+  </p>
+</section>
+
+<section class="card">
+  <h2>📡 Wetterstation Brilon</h2>
+  <p>Öffentliche Stationsansicht des Wetterportals Sauerland.</p>
+  <iframe
+    src="https://wetterdaten-sauerland.de/Ansichten/Brilon/"
+    title="Wetterstation Brilon"
+    loading="lazy">
+  </iframe>
+  <p class="small">
+    Falls die Einbettung blockiert wird:
+    <a href="https://wetterstationen.wetter-sauerland.de/wetterportal-station-brilon/style1/index.php"
+       target="_blank" rel="noopener">
+       Wetterstation Brilon direkt öffnen
+    </a>
+  </p>
+</section>
+
+<section class="card">
+  <h2>ℹ️ Berechnungsmodell</h2>
+  <p>
+    Die Scheibentemperatur wird aus der Lufttemperatur
+    und einer angenommenen nächtlichen Strahlungsabkühlung
+    abgeschätzt.
+  </p>
+  <p>
+    Bei geringer Bewölkung wird eine stärkere Abkühlung
+    angenommen. Wind reduziert diesen angenommenen Effekt.
+  </p>
+  <p>
+    Die Bewertung ist ein heuristischer Risikoindex,
+    keine statistisch ermittelte Eintrittswahrscheinlichkeit.
+  </p>
+</section>
+
+<footer>
+  <div class="small">
+    Wettervorhersage: Open-Meteo<br>
+    Stationsdaten: Wetterportal Sauerland
+  </div>
+  <button onclick="loadWeather()">↻ Wetterdaten aktualisieren</button>
+</footer>
+
+</main>
+
+<script>
+const LAT = 51.394;
+const LON = 8.57;
+
+function fmt(value) {
+  return Number(value).toFixed(1).replace(".", ",") + " °C";
+}
+
+function set(id, value) {
+  document.getElementById(id).textContent = value;
+}
+
+async function loadWeather() {
+  const button = document.querySelector("button");
+  button.disabled = true;
+  set("updated", "Wetterdaten werden abgerufen ...");
+
+  try {
+    const params = new URLSearchParams({
+      latitude: LAT,
+      longitude: LON,
+      hourly: [
+        "temperature_2m",
+        "relative_humidity_2m",
+        "dew_point_2m",
+        "cloud_cover",
+        "wind_speed_10m",
+        "precipitation_probability",
+        "precipitation"
+      ].join(","),
+      timezone: "Europe/Berlin",
+      forecast_days: "2"
+    });
+
+    const response = await fetch(
+      "https://api.open-meteo.com/v1/forecast?" + params
+    );
+
+    if (!response.ok) throw new Error("Wetterdienst nicht erreichbar");
+
+    const data = await response.json();
+    const h = data.hourly;
+
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const date = tomorrow.toLocaleDateString("en-CA", {
+      timeZone: "Europe/Berlin"
+    });
+
+    const indices = h.time
+      .map((time, index) => ({time, index}))
+      .filter(x => x.time.startsWith(date) &&
+        Number(x.time.slice(11,13)) <= 8);
+
+    if (indices.length === 0)
+      throw new Error("Keine Nachtvorhersage verfügbar");
+
+    let rows = [];
+    let frostHours = 0;
+    let wetHours = 0;
+
+    const values = indices.map(({index}) => {
+      const t = h.temperature_2m[index];
+      const dew = h.dew_point_2m[index];
+      const rh = h.relative_humidity_2m[index];
+      const cloud = h.cloud_cover[index];
+      const wind = h.wind_speed_10m[index];
+      const rain = h.precipitation[index] || 0;
+      const rainChance = h.precipitation_probability[index] || 0;
+
+      let cooling = cloud < 30 ? 3 :
+                    cloud < 70 ? 1.5 : 0.5;
+
+      if (wind > 15) cooling = Math.min(cooling, 1);
+
+      const surface = t - cooling;
+
+      const frost = surface <= 0 && surface <= dew;
+      const wet = rain > 0.1 || rainChance >= 50;
+
+      if (frost) frostHours++;
+      if (wet) wetHours++;
+
+      rows.push(`
+        <tr>
+          <td>${h.time[index].slice(11,16)}</td>
+          <td>${fmt(t)}</td>
+          <td>${fmt(dew)}</td>
+          <td>${fmt(surface)}</td>
+          <td style="color:${frost ? '#ff7777':'#54d6a0'}">
+            ${frost ? "Frost" : "Gering"}
+          </td>
+        </tr>
+      `);
+
+      return {t, dew, rh, cloud, wind, rain, rainChance};
+    });
+
+    document.getElementById("hours").innerHTML = rows.join("");
+
+    const minTemp = Math.min(...values.map(x=>x.t));
+    const minDew = Math.min(...values.map(x=>x.dew));
+    const avgRh = values.reduce((a,x)=>a+x.rh,0)/values.length;
+    const avgCloud = values.reduce((a,x)=>a+x.cloud,0)/values.length;
+    const avgWind = values.reduce((a,x)=>a+x.wind,0)/values.length;
+    const maxRain = Math.max(...values.map(x=>x.rainChance));
+
+    set("temp", fmt(minTemp));
+    set("dew", fmt(minDew));
+    set("humidity", Math.round(avgRh)+" %");
+    set("cloud", Math.round(avgCloud)+" %");
+    set("wind", avgWind.toFixed(1).replace(".",",")+" km/h");
+    set("rain", Math.round(maxRain)+" %");
+
+    let level, css, recommendation, score;
+
+    if (frostHours >= 5) {
+      level = "SEHR HOCH";
+      css = "veryhigh";
+      recommendation = "Sehr hohe Gefahr von vereisten Autoscheiben.";
+      score = 100;
+    } else if (frostHours >= 3) {
+      level = "HOCH";
+      css = "high";
+      recommendation = "Erhöhte Frostgefahr. Eiskratzer bereitlegen.";
+      score = 75;
+    } else if (frostHours >= 1) {
+      level = "MITTEL";
+      css = "medium";
+      recommendation = "Vereinzelte Froststunden möglich.";
+      score = 45;
+    } else {
+      level = "GERING";
+      css = "low";
+      recommendation = "Nach diesem Modell geringe Frostgefahr.";
+      score = 10;
+    }
+
+    // Vorhandene Nässe kann das Gefrierrisiko erhöhen.
+    if (minTemp <= 0 && wetHours > 0 && frostHours === 0) {
+      level = "MITTEL";
+      css = "medium";
+      recommendation = "Nässe und Temperaturen unter 0 °C: Glättegefahr beachten.";
+      score = 45;
+    }
+
+    const risk = document.getElementById("risk");
+    risk.textContent = level;
+    risk.className = "risk " + css;
+
+    set("recommendation", recommendation);
+    set("riskdetail",
+      frostHours + " von " + values.length +
+      " Stunden mit berechnetem Reifpotenzial."
+    );
+
+    document.getElementById("riskbar").style.width = score + "%";
+
+    set("updated", "Zuletzt aktualisiert: " +
+      new Date().toLocaleString("de-DE"));
+
+  } catch (error) {
+    set("risk", "Keine Daten");
+    set("recommendation", error.message);
+    set("updated", "Abruf fehlgeschlagen");
+  } finally {
+    button.disabled = false;
+  }
+}
+
+loadWeather();
+</script>
+</body>
+</html>
